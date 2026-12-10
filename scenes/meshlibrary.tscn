@@ -1,19 +1,21 @@
 [gd_scene format=3 uid="uid://ce0gs8vq2o6w4"]
 
 [ext_resource type="PackedScene" uid="uid://b16e4nn67o0je" path="res://assets/3d models/Arvore.glb" id="1_1px7c"]
+[ext_resource type="PackedScene" uid="uid://b3f6ido8anins" path="res://assets/3d models/Pedra_bloco.glb" id="1_8l6ud"]
 [ext_resource type="PackedScene" uid="uid://dpski6xeujhud" path="res://assets/3d models/Pedra.glb" id="1_xrd0t"]
 [ext_resource type="PackedScene" uid="uid://dyn7g8dbs8rqf" path="res://assets/3d models/Agua.glb" id="2_0ygoq"]
 [ext_resource type="PackedScene" uid="uid://bvua1eqvrrct4" path="res://assets/3d models/Terra.glb" id="2_xrd0t"]
 [ext_resource type="PackedScene" uid="uid://cfolhppjdqaoc" path="res://assets/3d models/Trilho.glb" id="4_3caph"]
 [ext_resource type="PackedScene" uid="uid://drb0kp82m3vkf" path="res://assets/3d models/Trilho_curvo.glb" id="5_n3j6n"]
 [ext_resource type="PackedScene" uid="uid://csr1ttuw7o75s" path="res://assets/3d models/Estacao.glb" id="7_xrd0t"]
+[ext_resource type="PackedScene" uid="uid://c88w4jgwvcn15" path="res://assets/3d models/Areia.glb" id="8_0ygoq"]
+[ext_resource type="PackedScene" uid="uid://ih5nosb5klo6" path="res://assets/3d models/Gelo.glb" id="9_3caph"]
+[ext_resource type="PackedScene" uid="uid://cllqk2khrkgao" path="res://assets/3d models/Neve.glb" id="10_n3j6n"]
+[ext_resource type="PackedScene" uid="uid://cbyrs3up3hh1x" path="res://assets/3d models/Palmeira.glb" id="11_83o4t"]
+[ext_resource type="PackedScene" uid="uid://lnrfld4ovs3u" path="res://assets/3d models/Pinheiro.glb" id="13_q17yc"]
+[ext_resource type="PackedScene" uid="uid://j7brgmcrb64n" path="res://assets/3d models/Piramide.glb" id="14_01f7h"]
 
 [node name="Meshlibrary" type="Node3D" unique_id=695333963]
-
-[node name="pedra" parent="." unique_id=2036638424 instance=ExtResource("1_xrd0t")]
-visible = false
-
-[node name="agua" parent="." unique_id=706166063 instance=ExtResource("2_0ygoq")]
 
 [node name="Trilho" parent="." unique_id=1553221531 instance=ExtResource("4_3caph")]
 visible = false
@@ -28,4 +30,30 @@ visible = false
 visible = false
 
 [node name="Estacao2" parent="." unique_id=1667715553 instance=ExtResource("7_xrd0t")]
+visible = false
+
+[node name="pedra" parent="." unique_id=2036638424 instance=ExtResource("1_xrd0t")]
+visible = false
+
+[node name="agua" parent="." unique_id=706166063 instance=ExtResource("2_0ygoq")]
+
+[node name="Areia2" parent="." unique_id=1401373845 instance=ExtResource("8_0ygoq")]
+visible = false
+
+[node name="Gelo2" parent="." unique_id=1306693622 instance=ExtResource("9_3caph")]
+visible = false
+
+[node name="Neve2" parent="." unique_id=339728762 instance=ExtResource("10_n3j6n")]
+visible = false
+
+[node name="Palmeira" parent="." unique_id=974058758 instance=ExtResource("11_83o4t")]
+visible = false
+
+[node name="Pedra_bloco2" parent="." unique_id=357333730 instance=ExtResource("1_8l6ud")]
+visible = false
+
+[node name="Pinheiro" parent="." unique_id=1117459049 instance=ExtResource("13_q17yc")]
+visible = false
+
+[node name="Piramide" parent="." unique_id=1865039880 instance=ExtResource("14_01f7h")]
 visible = false
