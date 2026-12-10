@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://dh1h8lgcd7dwn" path="res://scripts/controlador_de_jogo.gd" id="6_ctrl"]
 [ext_resource type="PackedScene" uid="uid://dhthhnt23ewhy" path="res://scenes/biomas/planice_mapa.tscn" id="6_tefeu"]
 [ext_resource type="Script" uid="uid://bsjid102iegkx" path="res://scripts/hud_inventario.gd" id="7_hud"]
+[ext_resource type="Script" path="res://scripts/gerenciador_passageiros.gd" id="8_pass"]
+[ext_resource type="Script" path="res://scripts/indicadores_direcao.gd" id="9_ind"]
 
 [sub_resource type="Environment" id="Environment_hm45h"]
 
@@ -29,13 +31,16 @@ grid_arvores = NodePath("../planice_mapa")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
 cell_center_y = false
 
-[node name="ControladorDeJogo" type="Node" parent="." unique_id=1941115670 node_paths=PackedStringArray("trem")]
+[node name="ControladorDeJogo" type="Node" parent="." unique_id=1941115670 node_paths=PackedStringArray("trem", "passageiros")]
 script = ExtResource("6_ctrl")
 trem = NodePath("../Trem")
+passageiros = NodePath("../Passageiros")
 
-[node name="HudInventario" type="CanvasLayer" parent="." unique_id=959760242 node_paths=PackedStringArray("jogador")]
+[node name="HudInventario" type="CanvasLayer" parent="." unique_id=959760242 node_paths=PackedStringArray("jogador", "controlador", "passageiros")]
 script = ExtResource("7_hud")
 jogador = NodePath("../Player")
+controlador = NodePath("../ControladorDeJogo")
+passageiros = NodePath("../Passageiros")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1630397822]
 transform = Transform3D(1, 0, 0, 0, 8.940697e-08, 1, 0, -1, 8.940697e-08, 0, 20, 0)
@@ -44,6 +49,16 @@ light_volumetric_fog_energy = 3.828
 shadow_enabled = true
 shadow_opacity = 0.54
 shadow_blur = 2.151
+
+[node name="Passageiros" type="Node" parent="." node_paths=PackedStringArray("trem", "jogador")]
+script = ExtResource("8_pass")
+trem = NodePath("../Trem")
+jogador = NodePath("../Player")
+
+[node name="IndicadoresDirecao" type="Node3D" parent="Player" node_paths=PackedStringArray("trem", "passageiros")]
+script = ExtResource("9_ind")
+trem = NodePath("../../Trem")
+passageiros = NodePath("../../Passageiros")
 
 [node name="planice_mapa" parent="." unique_id=1369888334 instance=ExtResource("6_tefeu")]
 
