@@ -5,6 +5,7 @@ const CAMINHO_ICONES: String = "res://assets/hud/trilhos/"
 const CAMINHO_MUSICA: String = "res://assets/music/planice-sem-trem.wav"
 const FUNDO_SLOT_NORMAL: Texture2D = preload("res://assets/hud/fundo_slot_desequipado.png")
 const FUNDO_SLOT_EQUIPADO: Texture2D = preload("res://assets/hud/fundo_slot_equipado.png")
+const CAMINHO_ICONE_PASSAGEIRO: String = "res://assets/hud/passageiro.png"
 const VOLUME_SFX_PADRAO: float = 0.5
 const VOLUME_MUSICA_PADRAO: float = 0.4
 
@@ -22,10 +23,14 @@ const QUANTIDADE_SLOTS_PADRAO: int = 3
 const INTERVALO_BUSCA_JOGADOR: float = 0.5
 
 @export var jogador: Player
+@export var controlador: Node
+@export var passageiros: Node
 
 var _painel: VBoxContainer
 var _lista_slots: HBoxContainer
 var _rotulo_madeira: Label
+var _painel_passageiros: VBoxContainer
+var _rotulos_passageiros: Array[Label] = []
 var _musica: AudioStreamPlayer
 var _slider_volume: HSlider
 var _slider_musica: HSlider
@@ -41,8 +46,10 @@ func _ready() -> void:
 	layer = 10
 	_configurar_audio()
 	_localizar_jogador()
+	_localizar_dependencias()
 	_construir_interface()
 	_criar_controles_audio()
+	_criar_painel_passageiros()
 	_iniciar_musica()
 
 	if is_instance_valid(jogador):
@@ -50,9 +57,11 @@ func _ready() -> void:
 	else:
 		_mostrar_sem_jogador()
 
+	_vincular_passageiros()
+
 
 func _process(delta: float) -> void:
-	if is_instance_valid(jogador):
+	if is_instance_valid(jogador) and is_instance_valid(passageiros):
 		return
 
 	_tempo_busca += delta
@@ -61,11 +70,15 @@ func _process(delta: float) -> void:
 
 	_tempo_busca = 0.0
 	_localizar_jogador()
+	_localizar_dependencias()
 
 	if is_instance_valid(jogador):
 		_vincular_jogador()
 	else:
 		_mostrar_sem_jogador()
+
+	if is_instance_valid(passageiros) and _rotulos_passageiros.is_empty():
+		_vincular_passageiros()
 
 
 func _exit_tree() -> void:
@@ -81,6 +94,29 @@ func _vincular_jogador() -> void:
 		jogador.inventario.inventario_alterado.connect(_atualizar_inventario)
 
 	_atualizar_inventario()
+
+
+func _localizar_dependencias() -> void:
+	var raiz: Node = get_tree().current_scene
+	if not is_instance_valid(raiz):
+		return
+
+	if not is_instance_valid(controlador):
+		controlador = raiz.find_child("ControladorDeJogo", true, false)
+	if not is_instance_valid(passageiros):
+		passageiros = raiz.find_child("Passageiros", true, false)
+
+
+func _vincular_passageiros() -> void:
+	_localizar_dependencias()
+	if not is_instance_valid(passageiros):
+		return
+
+	if passageiros.has_signal("passageiros_alterados"):
+		if not passageiros.passageiros_alterados.is_connected(_atualizar_passageiros):
+			passageiros.passageiros_alterados.connect(_atualizar_passageiros)
+
+	_atualizar_passageiros()
 
 
 func _localizar_jogador() -> void:
@@ -353,7 +389,7 @@ func _configurar_audio() -> void:
 func _iniciar_musica() -> void:
 	var stream: AudioStream = load(CAMINHO_MUSICA)
 	if stream == null:
-		push_error("Não foi possível carregar %s" % CAMINHO_MUSICA)
+		push_error("Nao foi possivel carregar %s" % CAMINHO_MUSICA)
 		return
 
 	_musica = AudioStreamPlayer.new()
@@ -374,7 +410,7 @@ func _criar_controles_audio() -> void:
 	margem.anchor_right = 1.0
 	margem.anchor_bottom = 1.0
 	margem.offset_left = -180.0
-	margem.offset_top = -56.0
+	margem.offset_top = -86.0
 	margem.offset_right = -12.0
 	margem.offset_bottom = -12.0
 	margem.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -382,8 +418,17 @@ func _criar_controles_audio() -> void:
 	add_child(margem)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 2)
+	vbox.add_theme_constant_override("separation", 4)
 	margem.add_child(vbox)
+
+	var botao_reiniciar := Button.new()
+	botao_reiniciar.text = "Reiniciar"
+	botao_reiniciar.custom_minimum_size = Vector2(92, 24)
+	botao_reiniciar.size_flags_horizontal = Control.SIZE_SHRINK_END
+	botao_reiniciar.add_theme_font_override("font", FonteContador.fonte())
+	botao_reiniciar.add_theme_font_size_override("font_size", 10)
+	botao_reiniciar.pressed.connect(_ao_reiniciar_pressionado)
+	vbox.add_child(botao_reiniciar)
 
 	_slider_volume = _criar_slider_linha(
 		vbox,
@@ -393,10 +438,92 @@ func _criar_controles_audio() -> void:
 	)
 	_slider_musica = _criar_slider_linha(
 		vbox,
-		"Música",
+		"M?sica",
 		AudioSfx.BUS_MUSICA,
 		VOLUME_MUSICA_PADRAO
 	)
+
+
+func _ao_reiniciar_pressionado() -> void:
+	_localizar_dependencias()
+	if is_instance_valid(controlador) and controlador.has_method("reiniciar"):
+		controlador.reiniciar()
+		return
+
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _criar_painel_passageiros() -> void:
+	_painel_passageiros = VBoxContainer.new()
+	_painel_passageiros.name = "Passageiros"
+	_painel_passageiros.anchor_left = 0.0
+	_painel_passageiros.anchor_top = 0.0
+	_painel_passageiros.anchor_right = 0.0
+	_painel_passageiros.anchor_bottom = 0.0
+	_painel_passageiros.position = Vector2(MARGEM_TELA.x, MARGEM_TELA.y + 88.0)
+	_painel_passageiros.add_theme_constant_override("separation", 4)
+	_painel_passageiros.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_painel_passageiros)
+
+	_atualizar_passageiros()
+
+
+func _atualizar_passageiros() -> void:
+	if not is_instance_valid(_painel_passageiros):
+		return
+
+	_localizar_dependencias()
+
+	if not is_instance_valid(passageiros) or not ("estacoes" in passageiros):
+		return
+
+	var lista: Array = passageiros.estacoes
+	if _rotulos_passageiros.size() != lista.size():
+		_reconstruir_passageiros(lista)
+		return
+
+	for i in range(lista.size()):
+		var estacao: Dictionary = lista[i]
+		var rotulo: Label = _rotulos_passageiros[i]
+		rotulo.text = "%dx" % int(estacao.get("pendentes", 0))
+		rotulo.modulate = estacao.get("cor", Color.WHITE)
+
+
+func _reconstruir_passageiros(lista: Array) -> void:
+	for filho in _painel_passageiros.get_children():
+		_painel_passageiros.remove_child(filho)
+		filho.queue_free()
+	_rotulos_passageiros.clear()
+
+	for i in range(lista.size()):
+		var estacao: Dictionary = lista[i]
+		var linha := HBoxContainer.new()
+		linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		linha.add_theme_constant_override("separation", 6)
+		_painel_passageiros.add_child(linha)
+
+		var icone := TextureRect.new()
+		icone.texture = _textura_passageiro()
+		icone.custom_minimum_size = Vector2(18, 18)
+		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icone.modulate = estacao.get("cor", Color.WHITE)
+		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		linha.add_child(icone)
+
+		var rotulo := Label.new()
+		rotulo.text = "%dx" % int(estacao.get("pendentes", 0))
+		rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rotulo.theme = _painel.theme
+		rotulo.add_theme_font_size_override("font_size", 12)
+		rotulo.add_theme_color_override("font_color", FonteContador.COR_TEXTO)
+		rotulo.add_theme_color_override("font_shadow_color", FonteContador.COR_SOMBRA)
+		rotulo.add_theme_constant_override("shadow_offset_x", 1)
+		rotulo.add_theme_constant_override("shadow_offset_y", 1)
+		linha.add_child(rotulo)
+
+		_rotulos_passageiros.append(rotulo)
 
 
 func _criar_slider_linha(
@@ -417,18 +544,31 @@ func _criar_slider_linha(
 	texto.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	linha.add_child(texto)
 
+	var valor := _obter_volume_salvo(bus, valor_inicial)
+
 	var slider := HSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 1.0
 	slider.step = 0.01
-	slider.value = valor_inicial
+	slider.value = valor
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.custom_minimum_size = Vector2(100.0, 12.0)
 	slider.value_changed.connect(_ao_alterar_volume.bind(bus))
 	linha.add_child(slider)
 
-	_ao_alterar_volume(valor_inicial, bus)
+	_ao_alterar_volume(valor, bus)
 	return slider
+
+
+func _chave_volume(bus: String) -> String:
+	return "volume_" + bus
+
+
+func _obter_volume_salvo(bus: String, padrao: float) -> float:
+	var chave := _chave_volume(bus)
+	if get_tree().root.has_meta(chave):
+		return float(get_tree().root.get_meta(chave))
+	return padrao
 
 
 func _ao_alterar_volume(valor: float, bus: String) -> void:
@@ -436,8 +576,21 @@ func _ao_alterar_volume(valor: float, bus: String) -> void:
 
 	AudioServer.set_bus_volume_db(indice, linear_to_db(maxf(valor, 0.0001)))
 	AudioServer.set_bus_mute(indice, valor <= 0.001)
+	get_tree().root.set_meta(_chave_volume(bus), valor)
 
 
 func _ao_musica_terminar() -> void:
 	if is_instance_valid(_musica):
 		_musica.play()
+
+
+func _textura_passageiro() -> Texture2D:
+	if ResourceLoader.exists(CAMINHO_ICONE_PASSAGEIRO):
+		return load(CAMINHO_ICONE_PASSAGEIRO) as Texture2D
+
+	var caminho_abs := ProjectSettings.globalize_path(CAMINHO_ICONE_PASSAGEIRO)
+	if FileAccess.file_exists(caminho_abs):
+		var imagem := Image.new()
+		if imagem.load(caminho_abs) == OK:
+			return ImageTexture.create_from_image(imagem)
+	return null

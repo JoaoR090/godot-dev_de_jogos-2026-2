@@ -15,6 +15,8 @@ var _audio_loop: AudioStreamPlayer3D
 var _audio_batida: AudioStreamPlayer3D
 var _loop_inicio_ms: int = -1
 
+signal estacao_alcancada(celula: Vector3i)
+
 var _estacoes_meio: Array[Vector3i] = []
 var _rotulo_estacao: Label3D
 var _tempo_estacao: float = 0.0
@@ -84,6 +86,7 @@ func movimento(sentido: Direcao.Sentido) -> void:
 	await tween.finished
 
 	if _estacoes_meio.has(proxima_posicao):
+		estacao_alcancada.emit(proxima_posicao)
 		_iniciar_pausa_estacao()
 		await get_tree().create_timer(TEMPO_PAUSA_ESTACAO).timeout
 		_encerrar_pausa_estacao()
@@ -112,6 +115,16 @@ func tocar_batida() -> void:
 
 func esta_movendo() -> bool:
 	return _movendo
+
+
+func obter_estacoes_meio() -> Array[Vector3i]:
+	return _estacoes_meio.duplicate()
+
+
+func posicao_mundo_da_celula(celula: Vector3i) -> Vector3:
+	if not is_instance_valid(trilhos):
+		return global_position
+	return trilhos.to_global(trilhos.map_to_local(celula))
 
 
 func _process(delta: float) -> void:
