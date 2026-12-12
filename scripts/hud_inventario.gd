@@ -438,7 +438,7 @@ func _criar_controles_audio() -> void:
 	)
 	_slider_musica = _criar_slider_linha(
 		vbox,
-		"M?sica",
+		"Música",
 		AudioSfx.BUS_MUSICA,
 		VOLUME_MUSICA_PADRAO
 	)

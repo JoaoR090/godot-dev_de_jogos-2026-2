@@ -2,15 +2,19 @@
 extends Node
 
 const SFX_COLOCACAO: AudioStream = preload("res://assets/sfx/place.wav")
+const IDS_AGUA := {6: true, 7: true}
+const CUSTO_MADEIRA_AGUA: int = 3
 
 var jogador: Node3D
 var grid_trilhos: Trilhos
 var grid_arvores: GridMap
 var inventario: Node
+var movimento: Node
 
 var raio_colocacao: int = 1
 
 var _audio_colocacao: AudioStreamPlayer3D
+var _pontes: Dictionary = {}
 
 
 func celula_alvo_interacao() -> Dictionary:
@@ -80,10 +84,7 @@ func colocar_trilho() -> void:
 		_celula_jogador()
 	)
 
-	if grid_trilhos.celula_protegida(posicao):
-		return
-
-	if _tem_arvore_em(posicao):
+	if movimento.estrutura_bloqueia(posicao):
 		return
 
 	if grid_trilhos.tem_trilho(posicao):
@@ -95,7 +96,12 @@ func colocar_trilho() -> void:
 	if inventario.sentido_trilho == Direcao.Sentido.INVALIDO:
 		return
 
-	if not inventario.gastar_madeira():
+	var custo: int = CUSTO_MADEIRA_AGUA if _eh_agua_em(posicao) else 1
+
+	if not inventario.tem_madeira(custo):
+		return
+
+	if not inventario.gastar_madeira(custo):
 		return
 
 	match inventario.item_atual():
@@ -112,6 +118,9 @@ func colocar_trilho() -> void:
 				posicao,
 				inventario.sentido_trilho
 			)
+
+	if custo > 1:
+		_criar_ponte(posicao)
 
 	_tocar_colocacao(posicao)
 
@@ -150,20 +159,54 @@ func remover_trilho() -> void:
 	)
 
 	grid_trilhos.remover_trilho(posicao)
+	_remover_ponte(posicao)
 
 
-func _tem_arvore_em(celula: Vector3i) -> bool:
+func _eh_agua_em(celula: Vector3i) -> bool:
 	if not is_instance_valid(grid_arvores):
 		return false
 
 	var mundo: Vector3 = grid_trilhos.to_global(
 		grid_trilhos.map_to_local(celula)
 	)
-	var celula_arvore: Vector3i = grid_arvores.local_to_map(
+	var celula_mapa: Vector3i = grid_arvores.local_to_map(
 		grid_arvores.to_local(mundo)
 	)
+	var item: int = grid_arvores.get_cell_item(celula_mapa)
+	var abaixo: int = grid_arvores.get_cell_item(celula_mapa + Vector3i(0, -1, 0))
 
-	return grid_arvores.get_cell_item(celula_arvore) == ColetaMadeira.ID_ARVORE
+	return IDS_AGUA.has(item) or IDS_AGUA.has(abaixo)
+
+
+func _criar_ponte(celula: Vector3i) -> void:
+	if _pontes.has(celula):
+		return
+
+	var ponte := MeshInstance3D.new()
+	ponte.name = "Ponte"
+	ponte.mesh = BoxMesh.new()
+	(ponte.mesh as BoxMesh).size = Vector3(0.95, 0.08, 0.95)
+
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.45, 0.28, 0.12, 1.0)
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ponte.material_override = material
+
+	grid_trilhos.add_child(ponte)
+	ponte.global_position = grid_trilhos.to_global(
+		grid_trilhos.map_to_local(celula)
+	) + Vector3(0.0, -0.05, 0.0)
+	_pontes[celula] = ponte
+
+
+func _remover_ponte(celula: Vector3i) -> void:
+	if not _pontes.has(celula):
+		return
+
+	var ponte: Node = _pontes[celula]
+	if is_instance_valid(ponte):
+		ponte.queue_free()
+	_pontes.erase(celula)
 
 
 func _celula_jogador() -> Vector3i:

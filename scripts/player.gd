@@ -22,11 +22,18 @@ func _ready() -> void:
 
 	movimento.jogador = self
 	movimento.grid_trilhos = grid_trilhos
+	movimento.grid_arvores = grid_arvores
+	movimento.coleta = coleta
+	movimento.mapas.clear()
+	for mapa in get_parent().find_children("*", "GridMap", true, false):
+		if mapa is GridMap and mapa != grid_trilhos:
+			movimento.mapas.append(mapa as GridMap)
 
 	construcao.jogador = self
 	construcao.grid_trilhos = grid_trilhos
 	construcao.grid_arvores = grid_arvores
 	construcao.inventario = inventario
+	construcao.movimento = movimento
 	construcao.raio_colocacao = raio_colocacao
 
 	preview.jogador = self
@@ -34,11 +41,16 @@ func _ready() -> void:
 	preview.grid_arvores = grid_arvores
 	preview.construcao = construcao
 	preview.inventario = inventario
+	preview.movimento = movimento
 
 	coleta.jogador = self
 	coleta.grid_arvores = grid_arvores
 	coleta.construcao = construcao
 	coleta.inventario = inventario
+	coleta.mapas.clear()
+	for mapa in get_parent().find_children("*", "GridMap", true, false):
+		if mapa is GridMap and mapa != grid_trilhos:
+			coleta.mapas.append(mapa as GridMap)
 
 	inventario.inventario_alterado.connect(_notificar_mudanca)
 	_notificar_mudanca()

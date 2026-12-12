@@ -6,6 +6,10 @@ signal passageiros_alterados
 const PASSAGEIROS_INICIAIS: int = 5
 const MIN_NOVOS_PASSAGEIROS: int = 3
 const MAX_NOVOS_PASSAGEIROS: int = 10
+const CORES_PLANICE := [Color(0.95, 0.35, 0.35), Color(1.0, 0.72, 0.25), Color(0.45, 0.9, 0.45)]
+const CORES_DESERTO := [Color(0.95, 0.55, 0.2), Color(0.95, 0.85, 0.3), Color(0.85, 0.4, 0.65)]
+const CORES_NEVE := [Color(0.45, 0.8, 1.0), Color(0.8, 0.9, 1.0), Color(0.6, 0.6, 1.0)]
+const CORES_MONTANHA := [Color(0.75, 0.75, 0.75), Color(0.95, 0.95, 0.95), Color(0.7, 0.55, 0.95)]
 
 @export var trem: Trem
 @export var jogador: Node3D
@@ -13,6 +17,7 @@ const MAX_NOVOS_PASSAGEIROS: int = 10
 var estacoes: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
 var _estacoes_visitadas: Dictionary = {}
+var _contador_cor_por_bioma: Dictionary = {}
 
 
 func _ready() -> void:
@@ -35,13 +40,17 @@ func _inicializar() -> void:
 func _construir_estacoes() -> void:
 	estacoes.clear()
 	_estacoes_visitadas.clear()
+	_contador_cor_por_bioma.clear()
 
-	var meios: Array = trem.obter_estacoes_meio()
+	var meios: Array = trem.obter_estacoes_info()
 	for i in range(meios.size()):
-		var celula: Vector3i = meios[i]
+		var info: Dictionary = meios[i]
+		var celula: Vector3i = info.get("celula", Vector3i.ZERO)
+		var bioma: String = String(info.get("bioma", "planice"))
 		estacoes.append({
 			"celula": celula,
-			"cor": _cor_aleatoria(),
+			"bioma": bioma,
+			"cor": _cor_para_bioma(bioma),
 			"pendentes": 0,
 			"indice": i,
 		})
@@ -125,6 +134,18 @@ func obter_alvos_pendentes() -> Array[Dictionary]:
 	return alvos
 
 
-func _cor_aleatoria() -> Color:
-	var matiz := _rng.randf()
-	return Color.from_hsv(matiz, 0.65, 0.95)
+func _cor_para_bioma(bioma: String) -> Color:
+	var paleta := CORES_PLANICE
+	match bioma:
+		"deserto":
+			paleta = CORES_DESERTO
+		"neve":
+			paleta = CORES_NEVE
+		"montanha":
+			paleta = CORES_MONTANHA
+		_:
+			paleta = CORES_PLANICE
+
+	var indice: int = int(_contador_cor_por_bioma.get(bioma, 0))
+	_contador_cor_por_bioma[bioma] = indice + 1
+	return paleta[indice % paleta.size()]

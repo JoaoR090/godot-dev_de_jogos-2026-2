@@ -18,6 +18,7 @@ var _loop_inicio_ms: int = -1
 signal estacao_alcancada(celula: Vector3i)
 
 var _estacoes_meio: Array[Vector3i] = []
+var _estacoes_info: Array[Dictionary] = []
 var _rotulo_estacao: Label3D
 var _tempo_estacao: float = 0.0
 
@@ -121,6 +122,10 @@ func obter_estacoes_meio() -> Array[Vector3i]:
 	return _estacoes_meio.duplicate()
 
 
+func obter_estacoes_info() -> Array[Dictionary]:
+	return _estacoes_info.duplicate()
+
+
 func posicao_mundo_da_celula(celula: Vector3i) -> Vector3:
 	if not is_instance_valid(trilhos):
 		return global_position
@@ -187,7 +192,7 @@ func _registrar_estacoes() -> void:
 			var canto_b: Vector3 = malha.to_global(
 				aabb_local.position + aabb_local.size
 			)
-			_registrar_aabb_estacao(canto_a.min(canto_b), canto_a.max(canto_b))
+			_registrar_aabb_estacao(canto_a.min(canto_b), canto_a.max(canto_b), "planice")
 
 	var raiz := get_parent()
 
@@ -213,6 +218,8 @@ func _registrar_estacoes_no_grid(mapa: GridMap) -> void:
 	if ids_estacao.is_empty():
 		return
 
+	var bioma := _bioma_do_mapa(mapa)
+
 	for celula in mapa.get_used_cells():
 		var item: int = mapa.get_cell_item(celula)
 
@@ -236,7 +243,7 @@ func _registrar_estacoes_no_grid(mapa: GridMap) -> void:
 			minimo = minimo.min(mundo)
 			maximo = maximo.max(mundo)
 
-		_registrar_aabb_estacao(minimo, maximo)
+		_registrar_aabb_estacao(minimo, maximo, bioma)
 
 
 func _cantos_aabb(aabb: AABB) -> Array[Vector3]:
@@ -252,7 +259,7 @@ func _cantos_aabb(aabb: AABB) -> Array[Vector3]:
 	return cantos
 
 
-func _registrar_aabb_estacao(minimo: Vector3, maximo: Vector3) -> void:
+func _registrar_aabb_estacao(minimo: Vector3, maximo: Vector3, bioma: String = "planice") -> void:
 	var tamanho: Vector3 = maximo - minimo
 
 	var eixo: Direcao.Eixo = (
@@ -296,7 +303,7 @@ func _registrar_aabb_estacao(minimo: Vector3, maximo: Vector3) -> void:
 		for z in range(z_min, z_max + 1):
 			trilhos.colocar_reto(Vector3i(coluna, y, z), Direcao.Eixo.Z)
 
-		_estacoes_meio.append(Vector3i(coluna, y, (z_min + z_max) / 2))
+		_adicionar_estacao(Vector3i(coluna, y, (z_min + z_max) / 2), bioma)
 		return
 
 	var centro_z: float = (minimo.z + maximo.z) * 0.5
@@ -333,7 +340,28 @@ func _registrar_aabb_estacao(minimo: Vector3, maximo: Vector3) -> void:
 	for x in range(x_min, x_max + 1):
 		trilhos.colocar_reto(Vector3i(x, y, linha), Direcao.Eixo.X)
 
-	_estacoes_meio.append(Vector3i((x_min + x_max) / 2, y, linha))
+	_adicionar_estacao(Vector3i((x_min + x_max) / 2, y, linha), bioma)
+
+
+func _adicionar_estacao(celula: Vector3i, bioma: String) -> void:
+	if _estacoes_meio.has(celula):
+		return
+	_estacoes_meio.append(celula)
+	_estacoes_info.append({
+		"celula": celula,
+		"bioma": bioma,
+	})
+
+
+func _bioma_do_mapa(mapa: GridMap) -> String:
+	var nome := mapa.name.to_lower()
+	if nome.find("deserto") != -1:
+		return "deserto"
+	if nome.find("neve") != -1:
+		return "neve"
+	if nome.find("montanha") != -1:
+		return "montanha"
+	return "planice"
 
 
 func _encontrar_malha(raiz: Node) -> MeshInstance3D:

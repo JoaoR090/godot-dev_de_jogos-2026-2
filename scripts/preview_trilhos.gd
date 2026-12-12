@@ -7,9 +7,11 @@ var grid_trilhos: Trilhos
 var grid_arvores: GridMap
 var construcao: Node
 var inventario: Node
+var movimento: Node
 
 var _preview: MeshInstance3D
 var _material_preview: StandardMaterial3D
+var _malha_mao: BoxMesh
 
 
 func _ready() -> void:
@@ -18,44 +20,52 @@ func _ready() -> void:
 
 func atualizar() -> void:
 	var alvo: Dictionary = construcao.celula_alvo_interacao()
+	var item_atual: String = inventario.item_atual()
 
 	var id_peca := -1
 	var rotacao := 0.0
+	var malha: Mesh = null
+	var modo_mao: bool = inventario.usando_mao()
 
-	match inventario.item_atual():
+	match item_atual:
 		"Trilho_Reto":
 			id_peca = Trilhos.ID_RETO
 			rotacao = Direcao.angulo_do_eixo(inventario.obter_eixo(inventario.indice_inventario))
-
 		"Trilho_Curvo":
 			id_peca = Trilhos.ID_CURVO
 			rotacao = Direcao.angulo_do_sentido(inventario.sentido_trilho)
 
-	if not alvo.get("valida", false) or id_peca < 0 or rotacao < 0.0:
+	if not alvo.get("valida", false):
 		_preview.visible = false
 		return
 
-	if jogador.get_viewport().gui_get_hovered_control() != null or not inventario.tem_madeira():
+	if jogador.get_viewport().gui_get_hovered_control() != null:
 		_preview.visible = false
 		return
 
-	if grid_trilhos.mesh_library == null:
+	if modo_mao:
+		malha = _malha_mao
+		rotacao = 0.0
+	else:
+		var posicao_custo: Vector3i = alvo.get("celula", Vector3i.ZERO)
+		var custo: int = 3 if _eh_agua_em(posicao_custo) else 1
+		if id_peca < 0 or rotacao < 0.0 or not inventario.tem_madeira(custo):
+			_preview.visible = false
+			return
+
+		if grid_trilhos.mesh_library == null:
+			_preview.visible = false
+			return
+
+		malha = grid_trilhos.mesh_library.get_item_mesh(id_peca)
+
+	if malha == null:
 		_preview.visible = false
 		return
 
 	var posicao: Vector3i = alvo.get("celula", Vector3i.ZERO)
 
-	if grid_trilhos.celula_protegida(posicao):
-		_preview.visible = false
-		return
-
-	if _tem_arvore_em(posicao):
-		_preview.visible = false
-		return
-
-	var malha: Mesh = grid_trilhos.mesh_library.get_item_mesh(id_peca)
-
-	if malha == null:
+	if movimento.estrutura_bloqueia(posicao):
 		_preview.visible = false
 		return
 
@@ -68,18 +78,19 @@ func atualizar() -> void:
 	_preview.visible = true
 
 
-func _tem_arvore_em(celula: Vector3i) -> bool:
+func _eh_agua_em(celula: Vector3i) -> bool:
 	if not is_instance_valid(grid_arvores):
 		return false
 
 	var mundo: Vector3 = grid_trilhos.to_global(
 		grid_trilhos.map_to_local(celula)
 	)
-	var celula_arvore: Vector3i = grid_arvores.local_to_map(
+	var celula_mapa: Vector3i = grid_arvores.local_to_map(
 		grid_arvores.to_local(mundo)
 	)
+	var item: int = grid_arvores.get_cell_item(celula_mapa)
 
-	return grid_arvores.get_cell_item(celula_arvore) == ColetaMadeira.ID_ARVORE
+	return item == 6 or item == 7
 
 
 func _criar_preview() -> void:
@@ -95,5 +106,8 @@ func _criar_preview() -> void:
 	_material_preview.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_preview.material_override = _material_preview
+
+	_malha_mao = BoxMesh.new()
+	_malha_mao.size = Vector3(0.95, 0.12, 0.95)
 
 	jogador.add_child.call_deferred(_preview)

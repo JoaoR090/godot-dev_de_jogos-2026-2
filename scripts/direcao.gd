@@ -15,9 +15,6 @@ enum Sentido {
 	INVALIDO = -1,
 }
 
-# Ordem circular dos sentidos: cima, direita, baixo e esquerda.
-# Os valores do enum acima foram mantidos (cenas salvas guardam esses números);
-# esta lista é quem define o "próximo", o "anterior" e o "oposto".
 const ORDEM_CIRCULAR := [
 	Sentido.CIMA,
 	Sentido.DIREITA,
@@ -25,7 +22,6 @@ const ORDEM_CIRCULAR := [
 	Sentido.ESQUERDA,
 ]
 
-# Retorna o deslocamento de uma célula correspondente ao sentido informado.
 static func deslocamento(sentido: Sentido) -> Vector3i:
 	match sentido:
 		Sentido.CIMA:
@@ -38,7 +34,6 @@ static func deslocamento(sentido: Sentido) -> Vector3i:
 			return Vector3i(1, 0, 0)
 	return Vector3i.ZERO
 
-# Avança (ou recua, se negativo) vários passos na ordem circular.
 static func avancar_sentido(sentido: Sentido, passos: int) -> Sentido:
 	var indice: int = ORDEM_CIRCULAR.find(sentido)
 	if indice == -1:
@@ -62,12 +57,10 @@ static func proximo_eixo(eixo: Eixo) -> Eixo:
 			return Eixo.Z
 	return Eixo.INVALIDO
 
-# Nome legível do sentido (útil para depuração).
 static func nome(sentido: Sentido) -> String:
 	return str(Sentido.find_key(sentido))
 
-# Converte um eixo de trilho reto no ângulo de rotação correspondente.
-# Retorna -1.0 se o eixo for inválido.
+# Converte um eixo de trilho reto no ângulo de rotação correspondente. Retorna -1.0 se o eixo for inválido.
 static func angulo_do_eixo(eixo: Eixo) -> float:
 	match eixo:
 		Eixo.Z:
@@ -76,8 +69,6 @@ static func angulo_do_eixo(eixo: Eixo) -> float:
 			return 90.0
 	return -1.0
 
-# Converte um sentido em seu ângulo de rotação positiva no eixo Y.
-# Retorna -1.0 se o sentido for inválido.
 static func angulo_do_sentido(sentido: Sentido) -> float:
 	match sentido:
 		Sentido.CIMA:
@@ -98,7 +89,6 @@ static func sentido_da_orientacao(orientacao: int, mapa: GridMap) -> Sentido:
 	var angulo: float = fposmod(rad_to_deg(base.get_euler().y), 360.0)
 	return sentido_do_angulo(angulo)
 
-# Converte o ângulo no sentido equivalente (aceita 360, -90, etc.).
 static func sentido_do_angulo(angulo: float) -> Sentido:
 	match posmod(roundi(angulo), 360):
 		0:
@@ -123,7 +113,6 @@ static func orientacao_do_angulo(angulo: float, mapa: GridMap) -> int:
 	var base := Basis(Vector3.UP, deg_to_rad(angulo))
 	return mapa.get_orthogonal_index_from_basis(base)
 
-# Converte um sentido em um eixo.
 static func eixo_do_sentido(sentido: Sentido) -> Eixo:
 	match sentido:
 		Sentido.CIMA, Sentido.BAIXO:
