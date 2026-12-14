@@ -1,233 +1,147 @@
-# Como baixar e importar o projeto no Godot
+# Trem Rush
 
-Este guia explica como baixar o projeto disponibilizado no GitHub e importá-lo no Godot Engine para abrir, executar e editar o jogo.
+Jogo de construção de trilhos feito no Godot 4.8. Você coleta madeira,
+constrói trilhos e guia o trem automático entre as estações dos biomas para
+entregar os passageiros.
 
-## 1. Pré-requisitos
+## O que é o jogo
 
-Antes de começar, você precisará dos seguintes programas:
+Loop de jogo:
 
-- **Godot Engine:** instalado no computador. Utilize a versão compatível com o projeto.
-- **Git:** necessário para clonar o repositório, criar branches, registrar alterações e atualizar o repositório.
+1. **Coletar madeira** nas árvores do mapa (o inventário começa com madeira;
+   o slot Mão é usado para derrubar árvores).
+2. **Construir trilhos** — retos e curvos — gastando madeira, para ligar as
+   estações dos 4 biomas: planície, deserto, neve e montanha.
+3. **O trem entrega passageiros**: ao alcançar uma estação (`Trem.estacao_alcancada`),
+   os passageiros pendentes dela são entregues e novos passageiros são gerados
+   nas outras estações (`GerenciadorPassageiros`).
+4. **Vitória**: todos os passageiros pendentes entregues
+   (`ControladorDeJogo` verifica `todos_entregues()`).
+   **Derrota**: o trem chega a uma célula sem saída (`_derrota()` no controlador).
 
-Você pode baixar o Godot no site oficial:
+## Como rodar
 
-[Download do Godot Engine](https://godotengine.org/download/)
-
-Você pode baixar o Git no site oficial:
-
-[Download do Git](https://git-scm.com/install/)
-
-## 2. Baixando o projeto do GitHub
-
-### Opção 1: Baixar o projeto em formato ZIP (recomendado para quem deseja apenas acessar os arquivos)
-
-1. Acesse o repositório do projeto no GitHub.
-2. Clique no botão verde **Code**.
-3. Selecione a opção **Download ZIP**.
-4. Aguarde o download do arquivo.
-5. Extraia o conteúdo do arquivo ZIP para uma pasta de sua preferência.
-
-Após a extração, você deverá ter uma pasta contendo os arquivos do projeto Godot.
-
-> **Observação:** Se você pretende desenvolver o projeto, criar branches, realizar commits e enviar alterações para o GitHub, utilize a opção 2. O download em ZIP não configura um repositório Git.
-
-### Opção 2: Clonar o repositório usando Git
-
-Se você possui o Git instalado, também pode baixar o projeto pelo terminal.
-
-Execute o seguinte comando:
+Pré-requisitos: **Godot Engine 4.8** e, para contribuir, **Git**.
 
 ```bash
 git clone https://github.com/JoaoR090/godot-dev_de_jogos-2026-2.git
-```
-
-Após a conclusão, entre na pasta do projeto:
-
-```bash
 cd godot-dev_de_jogos-2026-2
 ```
 
-Agora você terá uma cópia local do repositório, permitindo trabalhar no projeto, criar branches, realizar commits e enviar alterações para o GitHub.
+Abra o Godot, clique em **Importar**, selecione o arquivo `project.godot`
+dentro da pasta clonada e confirme. Depois abra o projeto e pressione **F5**
+(cena principal: `scenes/main.tscn`, definida em `project.godot`).
 
-## 3. Importando o projeto no Godot
-
-Depois de baixar e extrair (ou clonar) o projeto, siga estas etapas:
-
-1. Abra o **Godot Engine**.
-2. Na tela inicial, localize a opção **Importar (Import)**.
-3. Clique em **Importar**.
-4. Navegue até a pasta onde o projeto foi baixado.
-5. Selecione o arquivo `project.godot`.
-6. Confirme a importação do projeto.
-7. Aguarde o Godot carregar os arquivos e importar os recursos necessários.
-
-Após a importação, o projeto deverá aparecer na lista de projetos do Godot.
-
-## 4. Criando uma nova branch
-
-Branches permitem desenvolver funcionalidades, corrigir erros ou realizar experimentos sem modificar diretamente a branch principal do projeto.
-
-Antes de começar a trabalhar, certifique-se de estar na pasta do repositório:
+Comandos headless úteis (substituindo o caminho pelo seu executável do Godot):
 
 ```bash
-cd godot-dev_de_jogos-2026-2
+# Abre o editor sem interface, reimportando recursos alterados:
+godot --headless --editor --quit --path .
+
+# Roda o jogo por 180 frames e sai:
+godot --headless --quit-after 180 --path .
 ```
 
-### 4.1. Atualizando a branch principal
+## Controles
 
-Antes de criar uma nova branch, atualize as informações do repositório remoto e baixe as alterações mais recentes da branch principal:
+Definidos no InputMap de `project.godot` e usados em `scripts/player.gd`,
+`scripts/movimento_jogador.gd`, `scripts/construcao_trilhos.gd` e
+`scripts/coleta_madeira.gd`:
 
-```bash
-git switch master
-git pull origin master
-```
+| Ação | Tecla / botão | Ação no InputMap |
+| --- | --- | --- |
+| Mover para cima | **W** ou ↑ no D-pad do controle | `up` |
+| Mover para baixo | **S** ou ↓ no D-pad do controle | `down` |
+| Mover para a esquerda | **A** ou ← do controle (D-pad) | `left` |
+| Mover para a direita | **D** ou → do controle (D-pad) | `right` |
+| Girar a peça de trilho (sentido horário) | **E** | `next` |
+| Girar a peça de trilho (sentido anti-horário) | **Q** | `prev` |
+| Trocar para o próximo slot do inventário | Roda do mouse para cima | `changeNext` |
+| Trocar para o slot anterior do inventário | Roda do mouse para baixo | `changePrev` |
+| Selecionar slot 1 (Mão) | **1** | `1` |
+| Selecionar slot 2 (Trilho_Reto) | **2** | `2` |
+| Selecionar slot 3 (Trilho_Curvo) | **3** | `3` |
+| Colocar trilho / derrubar árvore | Botão esquerdo do mouse | `place` |
+| Remover trilho | Botão direito do mouse | `break` |
 
-> **Observação:** A branch principal deste repositório chama-se `master`.
+## Arquitetura
 
-### 4.2. Criando e acessando uma nova branch
+Não há autoloads: a comunicação acontece por referências exportadas,
+nós filhos e sinais.
 
-Para criar uma branch e mudar para ela imediatamente, utilize:
+- `scripts/player.gd` (`Player`) orquestra os componentes filhos:
+  `MovimentoJogador` (`movimento_jogador.gd`), `ConstrucaoTrilhos`
+  (`construcao_trilhos.gd`), `ColetaMadeira` (`coleta_madeira.gd`),
+  `PreviewTrilhos` (`preview_trilhos.gd`) e `InventarioJogador`
+  (`inventario_jogador.gd`, slots Mão / Trilho_Reto / Trilho_Curvo).
+- `scripts/trem.gd` (`Trem`) mantém posição/direção e anima o trem entre
+  células conectadas; emite `estacao_alcancada(celula: Vector3i)`.
+- `scripts/trilho.gd` (`Trilhos`, estende `GridMap`) coloca/remove peças e
+  responde `tem_conexao`; `scripts/direcao.gd` centraliza as conversões de
+  direção.
+- `scripts/controlador_de_jogo.gd` (`ControladorDeJogo`) controla os estados
+  do jogo (aguardando, ativo, pausado, encerrado), a contagem inicial, a
+  escolha da saída do trem, a vitória e a derrota.
+- `scripts/hud_inventario.gd` (`HudInventario`) mostra madeira/inventário e
+  reage aos sinais; `scripts/fonte_contador.gd` (`FonteContador`) fornece a
+  fonte embutida (`assets/fonts/fonte_padrao_bold.ttf`) usada nos rótulos.
+- Sinais principais: `Trem.estacao_alcancada`,
+  `InventarioJogador.inventario_alterado` (re-emitido por `Player`) e
+  `GerenciadorPassageiros.passageiros_alterados`.
 
-```bash
-git switch -c nome-da-branch
-```
+### Arquivos gerados — não editar à mão
 
-Por exemplo, para criar uma branch destinada ao desenvolvimento de um sistema de movimentação:
+Os mapas dos biomas (`scenes/biomas/planice_mapa.tscn`,
+`deserto_mapa.tscn`, `neve_mapa.tscn`, `montanha_mapa.tscn`) e a biblioteca de
+malhas `assets/library/library.tres` são arquivos grandes/gerados. Evite
+editá-los manualmente; regenere-os pelo editor quando necessário. Veja também
+`docs/padrao-de-implementacao.md`.
 
-```bash
-git switch -c feature/movimentacao
-```
+## Exportação para Web
 
-A partir desse momento, suas alterações serão realizadas nessa branch.
+O preset **Web** em `export_presets.cfg` exporta para
+`build/web/index.html` (a pasta `build/` está no `.gitignore`):
 
-**Sugestões para nomear branches:**
+1. No Godot, abra **Projeto → Exportar**.
+2. Selecione o preset **Web** e exporte.
+3. Sirva a pasta `build/web/` por um servidor HTTP (a exportação Web precisa
+   de HTTP, não de abrir o `index.html` direto do disco).
 
-- `feature/nome-da-funcionalidade` — para novas funcionalidades.
-- `fix/nome-do-problema` — para correções de erros.
-- `docs/nome-da-documentacao` — para alterações na documentação.
+## Fluxo de trabalho no GitHub
 
-Para verificar em qual branch você está, utilize:
+Resumo do fluxo de contribuição:
 
-```bash
-git branch
-```
+1. Clone o repositório e atualize a branch principal (`master`):
 
-A branch atual será identificada com um `*`.
+   ```bash
+   git switch master
+   git pull origin master
+   ```
 
-## 5. Realizando commits
+2. Crie uma branch de trabalho:
 
-Commits permitem registrar as alterações realizadas no projeto ao longo do desenvolvimento.
+   ```bash
+   git switch -c feature/nome-da-funcionalidade   # ou fix/... , docs/...
+   ```
 
-### 5.1. Verificando as alterações
+3. Faça as alterações, verifique com `git status`, adicione e commite:
 
-Após modificar arquivos no Godot, abra o terminal na pasta do repositório e execute:
+   ```bash
+   git add .
+   git commit -m "Descrição curta da alteração"
+   ```
 
-```bash
-git status
-```
+4. Envie a branch e abra um Pull Request (origem: sua branch, destino: `master`):
 
-Esse comando mostra os arquivos modificados, adicionados ou removidos.
+   ```bash
+   git push -u origin nome-da-branch   # primeira vez; depois: git push
+   ```
 
-### 5.2. Adicionando arquivos para o commit
+5. Para trazer atualizações da branch principal para a sua branch:
 
-Para adicionar todas as alterações ao próximo commit, utilize:
-
-```bash
-git add .
-```
-
-Se preferir, adicione apenas um arquivo específico:
-
-```bash
-git add caminho/do/arquivo
-```
-
-### 5.3. Criando o commit
-
-Após adicionar os arquivos, registre as alterações com:
-
-```bash
-git commit -m "Descrição das alterações realizadas"
-```
-
-Por exemplo:
-
-```bash
-git commit -m "Adiciona sistema de movimentação do personagem"
-```
-
-> **Dica:** Escreva mensagens de commit curtas e claras, descrevendo o que foi alterado.
-
-## 6. Enviando a branch para o GitHub
-
-Depois de criar um ou mais commits, você pode enviar sua branch para o repositório remoto.
-
-No primeiro envio da branch, utilize:
-
-```bash
-git push -u origin nome-da-branch
-```
-
-Por exemplo:
-
-```bash
-git push -u origin feature/movimentacao
-```
-
-O parâmetro `-u` configura a branch remota como referência padrão. Assim, nos próximos envios dessa mesma branch, você poderá utilizar apenas:
-
-```bash
-git push
-```
-
-Após o envio, a branch estará disponível no GitHub.
-
-## 7. Atualizando sua branch com as alterações mais recentes
-
-Caso outras pessoas tenham enviado alterações para a branch principal, você pode atualizar sua branch de trabalho com essas mudanças.
-
-Primeiro, atualize a branch principal:
-
-```bash
-git switch master
-git pull origin master
-```
-
-Depois, retorne à sua branch de desenvolvimento:
-
-```bash
-git switch nome-da-branch
-```
-
-Por fim, incorpore as alterações mais recentes da branch principal:
-
-```bash
-git merge master
-```
-
-Se houver conflitos, será necessário resolvê-los antes de concluir a integração.
-
-Após resolver os conflitos e concluir o merge, envie as alterações atualizadas:
-
-```bash
-git push
-```
-
-## 8. Integrando suas alterações à branch principal
-
-Quando terminar o desenvolvimento e quiser incorporar suas alterações à branch principal, é recomendado abrir um **Pull Request (PR)** no GitHub.
-
-Siga estas etapas:
-
-1. Envie sua branch para o GitHub utilizando `git push`.
-2. Acesse o repositório no GitHub.
-3. Localize a opção para criar um **Pull Request**.
-4. Selecione sua branch como origem e `master` como destino.
-5. Adicione um título e uma descrição explicando as alterações.
-6. Crie o Pull Request para que as alterações possam ser revisadas e integradas à branch principal.
-
-Após a aprovação e a integração do Pull Request, suas alterações farão parte da branch principal.
-
----
-
-**Pronto!** Após seguir essas etapas, o projeto estará importado no Godot e você poderá desenvolver novas funcionalidades, criar branches, registrar commits e compartilhar suas alterações no GitHub.
+   ```bash
+   git switch master && git pull origin master
+   git switch nome-da-branch
+   git merge master
+   git push
+   ```
