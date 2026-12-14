@@ -6,6 +6,9 @@ signal inventario_alterado
 
 @export var grid_trilhos: Trilhos
 @export var grid_arvores: GridMap
+# Raiz que contém os GridMaps dos biomas (nó Biomas da cena principal);
+# os mapas são coletados apenas dentro dela, sem varrer a cena inteira.
+@export var raiz_biomas: Node3D
 @export_range(0, 10, 1) var raio_colocacao: int = 1
 
 @onready var movimento = $MovimentoJogador
@@ -24,10 +27,9 @@ func _ready() -> void:
 	movimento.grid_trilhos = grid_trilhos
 	movimento.grid_arvores = grid_arvores
 	movimento.coleta = coleta
+	var mapas_biomas: Array[GridMap] = _coletar_mapas_biomas()
 	movimento.mapas.clear()
-	for mapa in get_parent().find_children("*", "GridMap", true, false):
-		if mapa is GridMap and mapa != grid_trilhos:
-			movimento.mapas.append(mapa as GridMap)
+	movimento.mapas.append_array(mapas_biomas)
 
 	construcao.jogador = self
 	construcao.grid_trilhos = grid_trilhos
@@ -48,9 +50,7 @@ func _ready() -> void:
 	coleta.construcao = construcao
 	coleta.inventario = inventario
 	coleta.mapas.clear()
-	for mapa in get_parent().find_children("*", "GridMap", true, false):
-		if mapa is GridMap and mapa != grid_trilhos:
-			coleta.mapas.append(mapa as GridMap)
+	coleta.mapas.append_array(mapas_biomas)
 
 	inventario.inventario_alterado.connect(_notificar_mudanca)
 	_notificar_mudanca()
@@ -110,6 +110,21 @@ func obter_sentido(indice: int) -> Direcao.Sentido:
 
 func obter_eixo(indice: int) -> Direcao.Eixo:
 	return inventario.obter_eixo(indice)
+
+
+# Coleta os GridMaps dos biomas somente sob a raiz exportada (raiz_biomas),
+# excluindo o GridMap de trilhos. Raiz vazia ou inválida gera aviso e
+# nenhum mapa, em vez de varrer a cena pelo pai.
+func _coletar_mapas_biomas() -> Array[GridMap]:
+	var mapas: Array[GridMap] = []
+	if not is_instance_valid(raiz_biomas):
+		push_warning("Atribua a raiz dos biomas (raiz_biomas) no Player.")
+		return mapas
+	var raiz: Node = raiz_biomas
+	for mapa in raiz.find_children("*", "GridMap", true, false):
+		if mapa is GridMap and mapa != grid_trilhos:
+			mapas.append(mapa as GridMap)
+	return mapas
 
 
 func _notificar_mudanca() -> void:

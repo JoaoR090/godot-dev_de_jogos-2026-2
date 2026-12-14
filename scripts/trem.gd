@@ -8,6 +8,11 @@ const TEMPO_PAUSA_ESTACAO: float = 3.0
 const ALTURA_ROTULO_ESTACAO: float = 2.6
 
 @export var trilhos: Trilhos
+# Raiz que contém os GridMaps dos biomas (nó Biomas da cena principal);
+# as estações em grade são procuradas apenas dentro dela.
+@export var raiz_biomas: Node3D
+# Nó da estação (Estacao) da cena principal, usado para registrar sua malha.
+@export var estacao: Node3D
 @export var direcao_inicial: Direcao.Sentido = Direcao.Sentido.CIMA
 @export var velocity: float = 1.0
 
@@ -170,21 +175,12 @@ func _registrar_estacoes() -> void:
 	if not is_instance_valid(trilhos):
 		return
 
-	var estacao := get_parent().find_child(
-		"Estacao",
-		true,
-		false
-	) as Node3D
+	var estacao_no: Node3D = estacao
+	if not is_instance_valid(estacao_no):
+		push_warning("Atribua o nó da estação (estacao) no Trem.")
 
-	if not is_instance_valid(estacao) and get_tree() != null:
-		estacao = get_tree().current_scene.find_child(
-			"Estacao",
-			true,
-			false
-		) as Node3D
-
-	if is_instance_valid(estacao):
-		var malha := _encontrar_malha(estacao)
+	if is_instance_valid(estacao_no):
+		var malha := _encontrar_malha(estacao_no)
 
 		if malha != null:
 			var aabb_local: AABB = malha.mesh.get_aabb()
@@ -194,10 +190,11 @@ func _registrar_estacoes() -> void:
 			)
 			_registrar_aabb_estacao(canto_a.min(canto_b), canto_a.max(canto_b), "planice")
 
-	var raiz := get_parent()
-
-	if not is_instance_valid(raiz):
+	if not is_instance_valid(raiz_biomas):
+		push_warning("Atribua a raiz dos biomas (raiz_biomas) no Trem.")
 		return
+
+	var raiz: Node = raiz_biomas
 
 	for mapa in raiz.find_children("*", "GridMap", true, false):
 		if mapa is GridMap:
@@ -364,6 +361,9 @@ func _bioma_do_mapa(mapa: GridMap) -> String:
 	return "planice"
 
 
+# Procura a primeira malha dentro da própria subárvore da estação (nó
+# exportado); essa busca local é intencional, pois a estrutura interna
+# da cena da estação não é conhecida por este script.
 func _encontrar_malha(raiz: Node) -> MeshInstance3D:
 	for filho in raiz.find_children("*", "MeshInstance3D", true, false):
 		if filho is MeshInstance3D:
