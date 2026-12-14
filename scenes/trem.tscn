@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cbv5ee1ok63ed"]
 
 [ext_resource type="Script" uid="uid://ctwjqc12bkqs6" path="res://scripts/trem.gd" id="1_5q52m"]
-[ext_resource type="PackedScene" uid="uid://cx5injmu20l8e" path="res://assets/3d models/Trem.glb" id="2_tremb"]
+[ext_resource type="PackedScene" uid="uid://cx5injmu20l8e" path="res://assets/3d_models/Trem.glb" id="2_tremb"]
 
 [node name="Trem" type="Node3D" unique_id=1225138994]
 script = ExtResource("1_5q52m")

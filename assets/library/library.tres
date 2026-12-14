@@ -1,10 +1,10 @@
 [gd_resource type="MeshLibrary" format=4 uid="uid://ifee5afklfbq"]
 
-[ext_resource type="Texture2D" uid="uid://b57x23ofl64dr" path="res://assets/3d models/Areia_areia.png" id="1_v3dfl"]
-[ext_resource type="Texture2D" uid="uid://cwdt3sb8k7wdk" path="res://assets/3d models/Terra_Textura_Terra_baked.png" id="1_wl1g1"]
-[ext_resource type="Texture2D" uid="uid://qaqcowuv72ny" path="res://assets/3d models/Gelo_gelo.png" id="2_hfmad"]
-[ext_resource type="Texture2D" uid="uid://cc7ib8bmvyxau" path="res://assets/3d models/Pedra_bloco_pedra_baked.png" id="3_l1n6h"]
-[ext_resource type="Texture2D" uid="uid://cymxiweshril0" path="res://assets/3d models/Piramide_piramede.png" id="3_wl1g1"]
+[ext_resource type="Texture2D" uid="uid://b57x23ofl64dr" path="res://assets/3d_models/Areia_areia.png" id="1_v3dfl"]
+[ext_resource type="Texture2D" uid="uid://cwdt3sb8k7wdk" path="res://assets/3d_models/Terra_Textura_Terra_baked.png" id="1_wl1g1"]
+[ext_resource type="Texture2D" uid="uid://qaqcowuv72ny" path="res://assets/3d_models/Gelo_gelo.png" id="2_hfmad"]
+[ext_resource type="Texture2D" uid="uid://cc7ib8bmvyxau" path="res://assets/3d_models/Pedra_bloco_pedra_baked.png" id="3_l1n6h"]
+[ext_resource type="Texture2D" uid="uid://cymxiweshril0" path="res://assets/3d_models/Piramide_piramede.png" id="3_wl1g1"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_648o0"]
 resource_name = "Metal"
