@@ -4,6 +4,7 @@ extends Node
 const SFX_COLOCACAO: AudioStream = preload("res://assets/sfx/place.wav")
 const IDS_AGUA := {6: true, 7: true}
 const CUSTO_MADEIRA_AGUA: int = 3
+const LIMIAR_ANALOGICO_DIREITO: float = 0.3
 
 var jogador: Node3D
 var grid_trilhos: Trilhos
@@ -22,6 +23,28 @@ func celula_alvo_interacao() -> Dictionary:
 		return {"valida": false, "celula": Vector3i.ZERO}
 
 	var centro: Vector3i = _celula_jogador()
+
+	var direcaoAnalogico: Vector2 = _analogico_direito()
+
+	if direcaoAnalogico.length() > LIMIAR_ANALOGICO_DIREITO:
+		var deslocamento: Vector3i = Direcao.deslocamento_analogico(
+			direcaoAnalogico
+		)
+		var dxAnalogico: int = clampi(
+			deslocamento.x,
+			-raio_colocacao,
+			raio_colocacao
+		)
+		var dzAnalogico: int = clampi(
+			deslocamento.z,
+			-raio_colocacao,
+			raio_colocacao
+		)
+
+		return {
+			"valida": true,
+			"celula": centro + Vector3i(dxAnalogico, 0, dzAnalogico)
+		}
 
 	var camera := jogador.get_viewport().get_camera_3d()
 
@@ -207,6 +230,19 @@ func _remover_ponte(celula: Vector3i) -> void:
 	if is_instance_valid(ponte):
 		ponte.queue_free()
 	_pontes.erase(celula)
+
+func _analogico_direito() -> Vector2:
+	var dispositivos: Array[int] = Input.get_connected_joypads()
+
+	if dispositivos.is_empty():
+		return Vector2.ZERO
+
+	var dispositivo: int = dispositivos[0]
+
+	return Vector2(
+		Input.get_joy_axis(dispositivo, JOY_AXIS_RIGHT_X),
+		Input.get_joy_axis(dispositivo, JOY_AXIS_RIGHT_Y)
+	)
 
 
 func _celula_jogador() -> Vector3i:

@@ -64,6 +64,26 @@ Definidos no InputMap de `project.godot` e usados em `scripts/player.gd`,
 | Colocar trilho / derrubar árvore | Botão esquerdo do mouse | `place` |
 | Remover trilho | Botão direito do mouse | `break` |
 
+### Controles no joystick
+
+| Ação | Botão / analógico no joystick | Ação no InputMap |
+| --- | --- | --- |
+| Mover | Analógico esquerdo ou D-pad (↑ ↓ ← →) | `up` / `down` / `left` / `right` |
+| Mirar a célula de colocação/coleta | Analógico direito (empurrar na direção da célula) | — (lido via `Input.get_joy_axis`) |
+| Colocar trilho / derrubar árvore | **A** (0) | `place` |
+| Remover trilho | **B** (1) | `break` |
+| Selecionar slot 1 (Mão) | **X** (2) | `1` |
+| Selecionar slot 2 (Trilho_Reto) | **Y** (3) | `2` |
+| Selecionar slot 3 (Trilho_Curvo) | **Back** (4) | `3` |
+| Girar a peça de trilho (anti-horário / horário) | **LB** (9) / **RB** (10) | `prev` / `next` |
+| Trocar para o slot anterior / próximo | **LT** (analógico 4) / **RT** (analógico 5) | `changePrev` / `changeNext` |
+| Confirmar botão focado (menu) / selecionar slot focado | **A** (0) via `ui_accept` | `ui_accept` (padrão do Godot) |
+
+Sem o analógico direito empurrado (ou sem joystick conectado), a mira volta
+ao raio do mouse, como antes. Nos menus, o botão é focado automaticamente ao
+abrir a tela, então **A** confirma; no HUD, os slots aceitam foco pelo D-pad
+e **A** seleciona o slot focado.
+
 ## Arquitetura
 
 Não há autoloads: a comunicação acontece por referências exportadas,

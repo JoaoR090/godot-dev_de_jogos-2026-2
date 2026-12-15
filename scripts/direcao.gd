@@ -34,6 +34,22 @@ static func deslocamento(sentido: Sentido) -> Vector3i:
 			return Vector3i(1, 0, 0)
 	return Vector3i.ZERO
 
+static func deslocamento_analogico(direcao: Vector2) -> Vector3i:
+	var componenteX: int = 0
+	if direcao.x >= 0.5:
+		componenteX = 1
+	elif direcao.x <= -0.5:
+		componenteX = -1
+
+	var componenteZ: int = 0
+	if direcao.y >= 0.5:
+		componenteZ = 1
+	elif direcao.y <= -0.5:
+		componenteZ = -1
+
+	return Vector3i(componenteX, 0, componenteZ)
+
+
 static func avancar_sentido(sentido: Sentido, passos: int) -> Sentido:
 	var indice: int = ORDEM_CIRCULAR.find(sentido)
 	if indice == -1:

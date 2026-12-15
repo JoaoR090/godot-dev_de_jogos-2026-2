@@ -249,6 +249,7 @@ func _criar_tela(modo: String) -> void:
 	canvas.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(canvas)
 	canvas.add_child(_tela)
+	botao.grab_focus()
 
 
 func _ao_botao_tela(modo: String) -> void:

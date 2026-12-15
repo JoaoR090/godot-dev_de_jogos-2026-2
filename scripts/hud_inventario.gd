@@ -201,9 +201,12 @@ func _criar_slots(quantidade: int) -> void:
 		slot.custom_minimum_size = Vector2(LARGURA_SLOT, ALTURA_SLOT)
 		slot.mouse_filter = Control.MOUSE_FILTER_STOP
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		slot.focus_mode = Control.FOCUS_ALL
 		slot.gui_input.connect(_ao_clicar_slot.bind(indice))
 		slot.mouse_entered.connect(_ao_entrar_slot.bind(indice))
 		slot.mouse_exited.connect(_ao_sair_slot.bind(indice))
+		slot.focus_entered.connect(_ao_entrar_slot.bind(indice))
+		slot.focus_exited.connect(_ao_sair_slot.bind(indice))
 		slot.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		_lista_slots.add_child(slot)
 
@@ -290,11 +293,18 @@ func _mostrar_sem_jogador() -> void:
 
 
 func _ao_clicar_slot(evento: InputEvent, indice: int) -> void:
-	if not (evento is InputEventMouseButton):
-		return
+	var aceito: bool = false
 
-	var clique := evento as InputEventMouseButton
-	if not clique.pressed or clique.button_index != MOUSE_BUTTON_LEFT:
+	if evento is InputEventMouseButton:
+		var clique := evento as InputEventMouseButton
+		aceito = clique.pressed and clique.button_index == MOUSE_BUTTON_LEFT
+	elif evento is InputEventJoypadButton:
+		var botao := evento as InputEventJoypadButton
+		aceito = botao.pressed and botao.button_index == JOY_BUTTON_A
+	elif evento.is_action_pressed("ui_accept"):
+		aceito = true
+
+	if not aceito:
 		return
 
 	if is_instance_valid(jogador):
